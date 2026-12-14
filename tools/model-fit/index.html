@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Model fit tool</title>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script type="importmap">
+    {"imports": {"three": "https://unpkg.com/three@0.169.0/build/three.module.js"}}
+  </script>
+  <style>
+    html, body { margin: 0; height: 100%; font: 14px system-ui, sans-serif; color: #1d2733; }
+    body { display: flex; }
+    aside { width: 330px; box-sizing: border-box; padding: 14px; overflow-y: auto; background: #f6f7f9; border-right: 1px solid #d5d9df; }
+    #map { flex: 1; }
+    h1 { font-size: 17px; margin: 0 0 4px; }
+    h2 { font-size: 13px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: #566; }
+    label { display: block; margin: 6px 0 2px; }
+    input[type=range] { width: 100%; }
+    input[type=number], select { width: 100%; box-sizing: border-box; padding: 4px; }
+    .row { display: flex; gap: 6px; }
+    .row > * { flex: 1; }
+    button { padding: 6px 8px; cursor: pointer; }
+    button.primary { background: #1c6dd0; color: #fff; border: 0; border-radius: 4px; }
+    #status { margin: 8px 0; padding: 8px; border-radius: 4px; background: #e8eef7; }
+    #status.error { background: #fde7e3; color: #6a1b0e; }
+    table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    td, th { text-align: right; padding: 2px 4px; border-bottom: 1px solid #e1e4e8; }
+    td:first-child, th:first-child { text-align: left; }
+    .small { color: #566; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Model fit tool</h1>
+    <div class="small">Overlay a ghost of your .glb on the online building and check how well it fits.</div>
+    <div id="status" role="status">Loading…</div>
+
+    <h2>1. Model</h2>
+    <label for="file">File in web/models</label>
+    <select id="file"></select>
+    <label for="upload">…or try any local .glb (not saved to JSON until copied to web/models)</label>
+    <input id="upload" type="file" accept=".glb">
+
+    <h2>2. Building</h2>
+    <div class="small">Click a building on the map to snap to it.</div>
+    <div class="row">
+      <button id="topdown">Top-down</button>
+      <button id="tilted">Tilted</button>
+    </div>
+
+    <h2>3. Placement</h2>
+    <label for="rotation">Rotation (° clockwise)</label>
+    <div class="row">
+      <input id="rotation" type="range" min="-180" max="180" step="0.5" value="0">
+      <input id="rotationNumber" type="number" min="-180" max="180" step="0.5" value="0" style="max-width:80px">
+    </div>
+    <div class="row">
+      <button id="align">Auto-align to building</button>
+      <button id="flip">Rotate 180°</button>
+    </div>
+    <div class="row">
+      <div><label for="east">Shift east (m)</label><input id="east" type="number" step="0.1" value="0"></div>
+      <div><label for="north">Shift north (m)</label><input id="north" type="number" step="0.1" value="0"></div>
+      <div><label for="altitude">Raise (m)</label><input id="altitude" type="number" step="0.1" value="0"></div>
+    </div>
+    <button id="center" style="margin-top:6px;width:100%">Center model box on building</button>
+    <label for="opacity">Model opacity</label>
+    <input id="opacity" type="range" min="0" max="1" step="0.05" value="0.65">
+    <label for="originalOpacity">Original building opacity</label>
+    <input id="originalOpacity" type="range" min="0" max="1" step="0.05" value="0.55">
+    <div class="small">The orange outline remains visible when the original is hidden.</div>
+
+    <h2>Fit</h2>
+    <table id="fit"></table>
+
+    <h2>4. Output</h2>
+    <button id="save" class="primary" style="width:100%">Save to campus-models.json</button>
+    <label class="small"><input id="nearby" type="checkbox" checked> include nearby buildings in template</label>
+    <button id="template" style="width:100%;margin-top:4px">Download editable Blender template (.obj)</button>
+  </aside>
+  <div id="map"></div>
+  <script src="/web/campus-snap.js"></script>
+  <script type="module" src="/fit.js"></script>
+</body>
+</html>

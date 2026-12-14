@@ -1,0 +1,10 @@
+{
+  "name": "mapp-web-tools",
+  "private": true,
+  "description": "Helper commands for the web app and the Blender model fit tool.",
+  "scripts": {
+    "app": "flutter run -d chrome --web-port 8080",
+    "fit": "node tools/model-fit/server.js --port 5174",
+    "test:js": "node --test test/campus_models_test.js test/campus_snap_test.js test/model_fit_test.js"
+  }
+}
